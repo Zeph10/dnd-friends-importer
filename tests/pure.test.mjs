@@ -107,3 +107,13 @@ test("text helpers", () => {
   assert.equal(t.canonicalFeatName("Mark of Warding (Dragonmark)"), "Mark of Warding");
   assert.equal(t.speciesLineage("Dragonborn (Blue)"), "Blue"); assert.equal(t.speciesLineage("Human (Small)"), "");
 });
+
+test("bot exports: used-up items, capped bonuses, evolutions, spellbook", () => {
+  assert.equal(t.consumableQty({ CREATE: 0 }), 0); assert.equal(t.consumableQty({ CREATE: 3, REWARD: 1 }), 4); assert.equal(t.acquisitionQty({ Attuned: true }), 1);
+  const tome = { "Stat Bonuses": [{ Type: "MAX", Stat: "INT", Value: 2 }, { Type: "BONUS", Stat: "INT", Value: 2 }] };
+  const staff = { Attunement: true, Attuned: true, Evolutions: { Empowering: { "Stat Bonuses": [{ Stat: "INT", Type: "MAX", Value: 4 }, { Stat: "INT", Type: "BONUS", Value: 2 }] } } };
+  const d = t.parseBotExport(JSON.stringify({ Class: { Wizard: { Level: 19 } }, Stats: { INT: 15 }, Feats: { A: { "Stat Bonuses": [{ Type: "BONUS", Value: 5, Stat: "INT" }] } }, "Magic Items": { tome, staff }, Spellbook: [{ Name: "Identify", School: "Divination" }] }));
+  assert.equal(t.baseStats(d).int, 20); assert.equal(t.effectiveStats(d).int, 24); assert.deepEqual(d.Spellbook, [{ Name: "Identify", School: "Divination" }]);
+  assert.equal(t.applyStatBonuses({ str: 8, dex: 19, con: 10, int: 10, wis: 10, cha: 10 }, [{ Stat: "DEX", Type: "BONUS", Value: 2 }]).stats.dex, 20, "BONUS stops at 20 without a MAX");
+  assert.equal(t.itemBonuses({ ...staff, Attuned: false }).length, 0, "nothing until attuned");
+});

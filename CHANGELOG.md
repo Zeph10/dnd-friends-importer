@@ -1,5 +1,46 @@
 # Changelog
 
+## v0.22.0
+
+Fix missing content inside Foundry
+- **Compendiums screen** (GM; on the first screen and in module settings). Lists every compendium with what is used, what is skipped and why. Set each one to Automatic, Always use, Use first or Never use. Changes apply to an open import straight away.
+- **Test a name** there shows what the importer finds for a name, everything similar, and why something was passed over. One click makes a match permanent.
+- **Browse…** on every species, class, subclass, feat, item, spell and choice opens all content, including what the automatic rules skip. Or drop an item onto the row, or paste its UUID.
+- Matches picked by hand are remembered for species, classes, subclasses and feats as well as items (optional in the browser).
+- **Re-run D&D Friends import** in the character sheet's header menu imports again from the export saved on the character. Placeholders are replaced once the real item or feat is found.
+- **Decide later, on the sheet** on every choice, so one missing option no longer blocks an import.
+- Homebrew with no source details is used automatically. New compendium content is noticed without a reload.
+
+More of the bot's export is used
+- **Spellbook:** every spell is added to the sheet, unprepared. Tick the prepared ones on the Spells step, which can show just the spellbook. Missing spells are listed with a Find button. "Tenser's Floating Disk" also matches "Floating Disk".
+- Evolutions are noted in the item's description. Spell components are plain items instead of placeholders.
+- Resilient's saving throw is read from the ability it raised. A Dragonborn's color picks its damage resistance.
+
+dnd5e 6.1
+- Choices that dnd5e 6.1 moved onto features are offered: Fighting Style, Weapon Mastery, Expertise, Invocations, Metamagic, Divine Order and the rest. Subclass spells granted by features are added.
+- Classes, species and features record what they granted, as dnd5e's own level-up does.
+
+Bugs
+- Used-up items (`CREATE: 0`) were imported as one of each.
+- `MAX` stat bonuses were added to the score. They raise its maximum, so a tome or an epic boon counted twice.
+- Bonuses from tomes, manuals and evolved items were lost when the item was found in a compendium. They are now in the base score, and the summary lists them.
+- Items that need attunement no longer give their bonus while unattuned.
+- An item only loosely like the export's (Potion for Cap of Water Breathing) is suggested, not picked.
+- Weapon Mastery never applied for Light Hammer, War Pick and the Light, Hand and Heavy Crossbow (wrong weapon ids). Existing characters are corrected on their next update.
+- An automatic placeholder was saved as if chosen, so it stayed even after the real content was added.
+- Refresh content and the source filter kept old matches. Newly added 5etools sources started switched off.
+- 2014 subclasses from Plutonium were never used as a fallback. Two subclasses with the same name (Wild Magic) hid each other.
+- Levelling into Eldritch Knight or Arcane Trickster kept "no spellcasting".
+- Changing a choice wiped hand-made changes on the Traits step; changing subclass did not re-detect traits.
+- Magic Initiate ignored the spell list named in the export.
+- A Spell Scroll could be made from a similarly named spell. Granted spells now need an exact name too.
+- Items copied from another character kept its spent uses and links. Items from inside a compendium container could be hidden.
+- Exports with plain-number quantities, lists of names, empty records, ObjectId(…) or datetime(…) are read correctly. A damaged file says where it breaks.
+- Updating a character whose species is named differently no longer adds a second species.
+- Class spell lists come from dnd5e itself, so they work without Plutonium.
+- The Unearthed Arcana download was limited to 2024–2026.
+- A failed step shows an error instead of doing nothing.
+
 ## v0.21.1
 
 Subclasses

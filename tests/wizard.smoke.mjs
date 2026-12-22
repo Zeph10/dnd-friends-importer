@@ -91,6 +91,7 @@ const actors = { contents: [], get(id) { return this.contents.find(a => a.id ===
 globalThis.Actor = { implementation: { create: async d => { const a = new FakeActor(d); actors.contents.push(a); return a; } } };
 globalThis.Item = { implementation: {
   createDocuments: async (arr, { parent }) => { const out = arr.map(d => new FakeItem(d, parent)); parent.items.push(...out); return out; },
+  deleteDocuments: async (ids, { parent }) => { for (const id of ids) parent.items.splice(parent.items.findIndex(i => i.id === id), 1); },
   updateDocuments: async (ups, { parent }) => { for (const u of ups) { const it = parent.items.get(u._id); for (const [k, v] of Object.entries(u)) if (k !== "_id") setProperty(it, k, clone(v)); } } } };
 const settings = new Map([["dnd-friends-character-importer.itemMatches", {}]]);
 globalThis.game = { items: [], actors, version: "14.367", system: { id: "dnd5e", version: process.env.SYS || "6.0.6" }, i18n: { localize: x => x },
@@ -158,7 +159,7 @@ ok(actor.items.find(i => i.name === "Mystery Box")?.flags["dnd-friends-character
 ok(actor.system.abilities && actor.system.traits?.languages?.value.includes("elvish"), "manual language applied");
 const f = actor.flags["dnd-friends-character-importer"];
 ok(f.exportName === "Café Test" && typeof f.exportText === "string" && !f.rawExport, "export stored as text with its name");
-ok(Array.isArray(f.choices.spellClassAssignments) && f.choices.spellClassAssignments.every(p => p.length === 2) && f.choices.format === 2, "saved choices use [key, value] pairs");
+ok(Array.isArray(f.choices.spellClassAssignments) && f.choices.spellClassAssignments.every(p => p.length === 2) && f.choices.format === 3, "saved choices use [key, value] pairs");
 ok(f.choices.traitEdits?.added?.languages?.includes("elvish") && f.choices.traitEdits.senses.darkvision === "60", "manual trait edits saved: " + JSON.stringify(f.choices.traitEdits));
 ok(actor.system.abilities?.con?.proficient === 1, "Resilient save applied");
 ok(byName("Shield")?.system.sourceItem === "class:wizard" && byName("Shield")?.system.prepared === 1, "picked spell linked to its class and prepared");
